@@ -195,6 +195,31 @@ MINIMAL_EXPECTED="$(jq -cn '[
 ]')"
 run_test minimal "${MINIMAL_LABELS}" "${COMPLETE_GRADLE_PROPERTIES}" success "${MINIMAL_EXPECTED}"
 
+GRADLE_PARSING_PROPERTIES=$'\n\n\n   icmWAVersion       =       2.10.2       # active WA version\n\n\n# icmWAAgentVersion=6.0.1\n\n\n'
+GRADLE_PARSING_EXPECTED="$(jq -cn '[
+  {
+    "type":"icm-customization",
+    "tag":"1.0.0-local",
+    "name":"gradle-properties-parsing",
+    "registry":"local.icm-image-properties-test",
+    "buildWith":[
+      {"type":"buildWith","tag":"14.5.0","name":"icm-as","registry":"intershop"}
+    ]
+  },
+  {
+    "type":"icm-web-webadapter",
+    "tag":"2.10.2",
+    "name":"icm-webadapter",
+    "registry":"intershop"
+  }
+]')"
+run_test gradle-properties-parsing \
+  "${MINIMAL_LABELS}" \
+  "${GRADLE_PARSING_PROPERTIES}" \
+  success \
+  "${GRADLE_PARSING_EXPECTED}" \
+  "expected exactly one 'icmWAAgentVersion' value"
+
 WA_ONLY_AGENT_GRADLE=$'icmWAAgentVersion=6.0.1'
 WA_ONLY_AGENT_EXPECTED="$(jq -cn '[
   {
