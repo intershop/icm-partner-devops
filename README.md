@@ -43,6 +43,7 @@ After that, in Azure DevOps a new pipeline has to be created from this file.
 | acrServiceConnectionArm | Name of the Azure Resource Manager (ARM) service connection that provides access to the project's Azure Container Registry (ACR). | '$(REPO_SERVICE_CONNECTION_ARM)' | Only when `lockImages` is true |
 | acr | URL of the Azure Container Registry (ACR), including the hostname. Example: <NAME_OF_ACR>.azurecr.io |  | Yes |
 | projectPath | Specifies the name of the repository. | '$(Build.Repository.Name)' | Yes |
+| gradlePropertiesFile | Relative path (within `projectPath`) to the Gradle properties file used for image metadata. | 'gradle.properties' | Yes |
 | envPath | Name of the ci-configuration repository resource. When making adjustments, the 'directoriesConf' parameter must also be adjusted. | 'ci-configuration' | Yes |
 | directoriesConf | Setting required system properties of the JVM. When making adjustments, the 'envPath' parameter must also be adjusted. | '-DlicenseDir=$(Pipeline.Workspace)/s/ci-configuration/license -DconfigDir=$(Pipeline.Workspace)/s/ci-configuration/environment' | Yes |
 | repositoriesConf | Setting required project properties. | '-PrepoUser=PAT -PrepoPassword=$(System.AccessToken)' | Yes |

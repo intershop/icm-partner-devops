@@ -22,6 +22,7 @@ set -e
 #   TEMP_CONDITION                          - Job execution condition
 #   TEMP_DEPENDS_ON                         - Job dependencies
 #   TEMP_PROJECT_PATH                       - Project repository path
+#   TEMP_GRADLE_PROPERTIES_FILE             - Relative path to the Gradle properties file
 #   TEMP_ENV_PATH                           - Environment configuration path
 #   TEMP_DIRECTORIES_CONF                   - Directory configuration for Gradle
 #   MAPPED_TEMP_REPOSITORIES_CONF           - Repository configuration for Gradle
@@ -74,6 +75,7 @@ cat > "${TEMP_CONFIG_FILE_PATH}" <<EOF
     condition:                      ${TEMP_CONDITION}
     dependsOn:                      ${TEMP_DEPENDS_ON}
     projectPath:                    ${TEMP_PROJECT_PATH}
+    gradlePropertiesFile:           ${TEMP_GRADLE_PROPERTIES_FILE}
     envPath:                        ${TEMP_ENV_PATH}
     directoriesConf:                ${TEMP_DIRECTORIES_CONF}
     repositoriesConf:               ${secureRepositoriesConf}
