@@ -220,6 +220,13 @@ run_test gradle-properties-parsing \
   "${GRADLE_PARSING_EXPECTED}" \
   "expected exactly one 'icmWAAgentVersion' value"
 
+CRLF_GRADLE_PROPERTIES=$'  icmWAVersion = "2.10.2"\r\nicmWAVersionExtra=9.9.9\r\nicmWAAgentVersion=6.0.1#release\r\n'
+run_test gradle-properties-edge-cases \
+  "${MINIMAL_LABELS}" \
+  "${CRLF_GRADLE_PROPERTIES}" \
+  success \
+  "${MINIMAL_EXPECTED//minimal/gradle-properties-edge-cases}"
+
 WA_ONLY_AGENT_GRADLE=$'icmWAAgentVersion=6.0.1'
 WA_ONLY_AGENT_EXPECTED="$(jq -cn '[
   {
@@ -235,6 +242,11 @@ WA_ONLY_AGENT_EXPECTED="$(jq -cn '[
 ]')"
 run_test missing-wa-property "${MINIMAL_LABELS}" "${WA_ONLY_AGENT_GRADLE}" success \
   "${WA_ONLY_AGENT_EXPECTED}" "expected exactly one 'icmWAVersion' value"
+
+INVALID_WA_GRADLE=$'icmWAVersion = "2.10.2 # invalid"\nicmWAAgentVersion=6.0.1'
+run_test invalid-wa-property "${MINIMAL_LABELS}" "${INVALID_WA_GRADLE}" success \
+  "${WA_ONLY_AGENT_EXPECTED//missing-wa-property/invalid-wa-property}" \
+  "is not a valid Docker tag"
 
 DUPLICATE_WA_GRADLE=$'icmWAVersion=2.10.2\nicmWAVersion=2.11.0\nicmWAAgentVersion=6.0.1'
 run_test duplicate-wa-property "${MINIMAL_LABELS}" "${DUPLICATE_WA_GRADLE}" success \

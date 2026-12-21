@@ -75,8 +75,39 @@ append_web_image_entry_from_gradle() {
   fi
 
   mapfile -t PROPERTY_VALUES < <(
-    sed -nE "s/^[[:space:]]*${PROPERTY_NAME}[[:space:]]*=[[:space:]]*([^[:space:]#]+)[[:space:]]*(#.*)?$/\1/p" \
-      "${GRADLE_PROPERTIES_FILE}"
+    awk -v property_name="${PROPERTY_NAME}" '
+      function trim(value) {
+        sub(/^[[:space:]]+/, "", value)
+        sub(/[[:space:]]+$/, "", value)
+        return value
+      }
+
+      {
+        sub(/\r$/, "")
+        line = $0
+        separator = index(line, "=")
+        if (line ~ /^[[:space:]]*[#!]/ || separator == 0) {
+          next
+        }
+
+        key = trim(substr(line, 1, separator - 1))
+        if (key != property_name) {
+          next
+        }
+
+        value = trim(substr(line, separator + 1))
+        if (value ~ /^".*"[[:space:]]*(#.*)?$/) {
+          sub(/^"/, "", value)
+          sub(/"[[:space:]]*(#.*)?$/, "", value)
+        } else {
+          sub(/[[:space:]]*#.*/, "", value)
+          value = trim(value)
+        }
+        if (value != "") {
+          print value
+        }
+      }
+    ' "${GRADLE_PROPERTIES_FILE}"
   )
   if [ "${#PROPERTY_VALUES[@]}" -ne 1 ] || [ -z "${PROPERTY_VALUES[0]}" ]; then
     echo "##vso[task.logissue type=warning]Cannot resolve ${TYPE}: expected exactly one '${PROPERTY_NAME}' value in ${GRADLE_PROPERTIES_FILE}, found ${#PROPERTY_VALUES[@]}"
@@ -84,6 +115,11 @@ append_web_image_entry_from_gradle() {
   fi
 
   TAG="${PROPERTY_VALUES[0]}"
+  if [[ ! "${TAG}" =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$ ]]; then
+    echo "##vso[task.logissue type=warning]Cannot resolve ${TYPE}: '${PROPERTY_NAME}' value in ${GRADLE_PROPERTIES_FILE} is not a valid Docker tag"
+    return 0
+  fi
+
   echo "##[command] ${TYPE} version resolved — name: ${IMAGE_NAME}, tag: ${TAG}"
   ELEMENT_IMAGE_STRING="$(create_image_object "${TYPE}" "${TAG}" "${IMAGE_NAME}" "intershop")"
   echo "##[command] image entry: $(echo "${ELEMENT_IMAGE_STRING}" | jq -rc)"
