@@ -68,6 +68,11 @@ parameters:
   type: string
   default: '$(Build.Repository.Name)'
 
+  # Relative path (within projectPath) to the Gradle properties file.
+- name: gradlePropertiesFile
+  type: string
+  default: 'gradle.properties'
+
   # Name of the ci-configuration repositoriy resource.
   # When making adjustments, the 'directoriesConf' parameter must also be adjusted.
 - name: envPath
@@ -267,6 +272,10 @@ jobs:
       value: ${{ parameters.dependsOn }}
     - name: TEMP_PROJECT_PATH
       value: ${{ parameters.projectPath }}
+    - name: TEMP_GRADLE_PROPERTIES_FILE
+      value: ${{ parameters.gradlePropertiesFile }}
+    - name: TEMP_GRADLE_PROPERTIES_FILE_PATH
+      value: $(Pipeline.Workspace)/s/${{ parameters.projectPath }}/${{ parameters.gradlePropertiesFile }}
     - name: TEMP_ENV_PATH
       value: ${{ parameters.envPath }}
     - name: TEMP_DIRECTORIES_CONF
@@ -542,6 +551,7 @@ jobs:
       timeoutInMinutes: 5
       env:
         DOCKER_IMAGE_DIRECTORY: $(TEMP_DOCKER_IMAGE_DIRECTORY)
+        GRADLE_PROPERTIES_FILE: $(TEMP_GRADLE_PROPERTIES_FILE_PATH)
       inputs:
         filePath: '$(TEMP_TEMPLATE_DIRECTORY)/tasks/create_image_property_file.sh'
 
